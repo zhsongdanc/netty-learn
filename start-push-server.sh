@@ -15,7 +15,7 @@ PUSH_SERVER_PID=$!
 sleep 3
 
 # 启动HTTP服务器
-echo "启动HTTP服务器 (端口: 8080)..."
+echo "启动HTTP服务器 (端口: 8020)..."
 mvn exec:java@http-server -pl push-service &
 HTTP_SERVER_PID=$!
 
@@ -27,11 +27,11 @@ echo "=========================================="
 echo "服务器启动完成！"
 echo "=========================================="
 echo "推送服务器: ws://localhost:8998/push"
-echo "Web界面: http://localhost:8080"
+echo "Web界面: http://localhost:8020"
 echo "=========================================="
 echo ""
 echo "使用说明："
-echo "1. 打开浏览器访问 http://localhost:8080"
+echo "1. 打开浏览器访问 http://localhost:8020"
 echo "2. 点击'连接服务器'按钮"
 echo "3. 在另一个终端运行运营客户端:"
 echo "   mvn exec:java@operation-client -pl push-service"

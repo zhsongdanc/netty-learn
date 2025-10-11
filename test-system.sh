@@ -13,8 +13,8 @@ else
 fi
 
 echo ""
-echo "2. 检查HTTP服务器 (端口 8080)..."
-if lsof -i :8080 > /dev/null 2>&1; then
+echo "2. 检查HTTP服务器 (端口 8020)..."
+if lsof -i :8020 > /dev/null 2>&1; then
     echo "✓ HTTP服务器正在运行"
 else
     echo "✗ HTTP服务器未运行"
@@ -23,7 +23,7 @@ fi
 
 echo ""
 echo "3. 测试HTTP服务器响应..."
-if curl -s -o /dev/null -w "%{http_code}" http://localhost:8080 | grep -q "200"; then
+if curl -s -o /dev/null -w "%{http_code}" http://localhost:8020 | grep -q "200"; then
     echo "✓ HTTP服务器响应正常"
 else
     echo "✗ HTTP服务器响应异常"
@@ -45,7 +45,7 @@ echo "系统测试完成！"
 echo "=========================================="
 echo ""
 echo "现在您可以："
-echo "1. 打开浏览器访问: http://localhost:8080"
+echo "1. 打开浏览器访问: http://localhost:8020"
 echo "2. 点击'连接服务器'按钮连接到推送服务器"
 echo "3. 在另一个终端运行运营客户端:"
 echo "   mvn exec:java@operation-client -pl push-service"

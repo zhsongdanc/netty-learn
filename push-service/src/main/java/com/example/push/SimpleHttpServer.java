@@ -21,7 +21,7 @@ import java.net.URL;
  */
 public class SimpleHttpServer {
     private static final Logger logger = LogManager.getLogger(SimpleHttpServer.class);
-    private static final int HTTP_PORT = 8080;
+    private static final int HTTP_PORT = 8020;
 
     public void start() throws Exception {
         EventLoopGroup bossGroup = new NioEventLoopGroup();
