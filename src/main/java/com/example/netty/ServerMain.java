@@ -10,7 +10,7 @@ public class ServerMain {
     public static void main(String[] args) {
         NettyServer server = new NettyServer();
         try {
-            server.bind(8080);
+            server.bind(8008);
         } catch (Exception e) {
             e.printStackTrace();
         }

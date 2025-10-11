@@ -1,5 +1,6 @@
 package com.example.netty.server;
 
+import com.example.netty.handler.ConnectionLogHandler;
 import com.example.netty.handler.HandshakeHandler;
 import com.example.netty.handler.KeepAliveHandler;
 import com.example.netty.handler.SessionIdHandler;
@@ -37,6 +38,7 @@ public class NettyServer {
                 @Override
                 protected void initChannel(SocketChannel ch) throws Exception {
                     ch.pipeline()
+                    .addLast(new ConnectionLogHandler())  // 连接日志处理器，放在最前面
                     .addLast(new PacketEncoder())
                     .addLast(new PacketDecoder(MAX_FRAME_LENGTH, LENGTH_FIELD_OFFSET, LENGTH_FIELD_LENGTH))
                     .addLast(new SessionIdHandler(false))

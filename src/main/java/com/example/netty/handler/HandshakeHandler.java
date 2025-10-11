@@ -30,12 +30,18 @@ public class HandshakeHandler extends ChannelInboundHandlerAdapter {
     //当连接刚被建立时，需要发送握手请求
     @Override
     public void channelActive(ChannelHandlerContext ctx) throws Exception {
+        String remoteAddress = ctx.channel().remoteAddress() != null ? 
+            ctx.channel().remoteAddress().toString() : "unknown";
+        
         if (mode == NettyMode.CLIENT.value()) {
+            logger.info("客户端连接建立，准备发送握手请求 - 远程地址: {}", remoteAddress);
             String channelId = ctx.channel().id().asLongText();
             long sessionId = SessionManager.getInstance().getSessionId(channelId);
             Packet handshakeRequestPacket = createHandshakeRequestPacket(sessionId);
             ctx.writeAndFlush(handshakeRequestPacket);
+            logger.info("握手请求已发送 - 远程地址: {}, 会话ID: {}", remoteAddress, sessionId);
         } else if(mode == NettyMode.SERVER.value()) {
+            logger.info("服务端检测到新连接，启动握手超时检查 - 远程地址: {}", remoteAddress);
             //检查是否在指定时间范围内把握手请求发送过来
             new HandshakeRequestTimeoutThread(ctx).start();
         }
@@ -56,12 +62,21 @@ public class HandshakeHandler extends ChannelInboundHandlerAdapter {
     @Override
     public void channelRead(ChannelHandlerContext ctx, Object msg) throws Exception {
         Packet packet = (Packet) msg;
+        String remoteAddress = ctx.channel().remoteAddress() != null ? 
+            ctx.channel().remoteAddress().toString() : "unknown";
+        
+        logger.info("HandshakeHandler收到数据包 - 远程地址: {}, 包类型: {}", 
+                   remoteAddress, packet.getHeader().getType());
+        
         //对不同请求的处理
         if (isHandshakeRequest(packet)) {
+            logger.info("处理握手请求 - 远程地址: {}", remoteAddress);
             handleHandshakeRequest(ctx, packet);
         } else if (isHandshakeResponse(packet)) {
+            logger.info("处理握手响应 - 远程地址: {}", remoteAddress);
             handleHandshakeResponse(ctx, packet);
         } else {
+            logger.debug("非握手相关数据包，传递给下一个处理器 - 远程地址: {}", remoteAddress);
             ctx.fireChannelRead(msg);
         }
     }
@@ -78,21 +93,28 @@ public class HandshakeHandler extends ChannelInboundHandlerAdapter {
 
     //处理握手请求
     private void handleHandshakeRequest(ChannelHandlerContext ctx, Packet packet) throws IOException, ProtocolException {
+        String remoteAddress = ctx.channel().remoteAddress() != null ? 
+            ctx.channel().remoteAddress().toString() : "unknown";
+        
         Packet handshakeResponsePacket = null;
         //如果当前连接已经存在一个session了，说明握手已经进行过了，此时是重复握手
         if (existSession(ctx)) {
+            logger.warn("重复握手请求 - 远程地址: {}", remoteAddress);
             handshakeResponsePacket = createHandshakeResponsePacket(ctx, packet, false, HandshakeResponse.SESSION_EXISTED_ERROR_MESSAGE);
         }
         //如果发送握手请求的机器IP，不在白名单列表里，则为非法请求
         else if(!inWhiteList(ctx)) {
+            logger.warn("IP不在白名单中 - 远程地址: {}", remoteAddress);
             handshakeResponsePacket = createHandshakeResponsePacket(ctx, packet, false, HandshakeResponse.NOT_IN_WHITE_LIST_ERROR_MESSAGE);
         }
         //当前连接不存在重复session，同时握手请求ip地址在白名单里
         else {
+            logger.info("握手请求验证通过，创建会话 - 远程地址: {}", remoteAddress);
             initSession(ctx);
             handshakeResponsePacket = createHandshakeResponsePacket(ctx, packet, true, null);
         }
         ctx.writeAndFlush(handshakeResponsePacket);
+        logger.info("握手响应已发送 - 远程地址: {}", remoteAddress);
     }
 
     //判断当前连接是否已经存在一个session了

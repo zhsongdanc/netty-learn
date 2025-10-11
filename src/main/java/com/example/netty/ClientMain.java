@@ -10,7 +10,7 @@ public class ClientMain {
     public static void main(String[] args) {
         NettyClient client = new NettyClient();
         try {
-            client.connect("127.0.0.1", 8080);
+            client.connect("127.0.0.1", 8008);
         } catch (InterruptedException e) {
             e.printStackTrace();
         } finally {

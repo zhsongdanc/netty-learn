@@ -20,7 +20,7 @@ public class NettyProtocolTest {
         serverExecutor.submit(() -> {
             try {
                 NettyServer server = new NettyServer();
-                server.bind(8080);
+                server.bind(8008);
             } catch (Exception e) {
                 e.printStackTrace();
             }
@@ -34,7 +34,7 @@ public class NettyProtocolTest {
         clientExecutor.submit(() -> {
             try {
                 NettyClient client = new NettyClient();
-                client.connect("127.0.0.1", 8080);
+                client.connect("127.0.0.1", 8008);
             } catch (InterruptedException e) {
                 e.printStackTrace();
             }
