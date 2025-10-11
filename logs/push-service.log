@@ -1,0 +1,12 @@
+2025-10-11 22:26:36.054 [com.example.push.NettyPushServer.main()] INFO  com.example.push.NettyPushServer - Netty Push Server is starting.
+2025-10-11 22:26:36.108 [com.example.push.NettyPushServer.main()] INFO  com.example.push.NettyPushServer - Netty Push Server is started, listened[8998].
+2025-10-11 22:26:44.925 [com.example.push.NettyPushServer.main()] INFO  com.example.push.NettyPushServer - Netty Push Server is starting.
+2025-10-11 22:26:48.869 [com.example.push.NettyPushServer.main()] INFO  com.example.push.NettyPushServer - Netty Push Server is starting.
+2025-10-11 22:27:12.456 [com.example.push.SimpleHttpServer.main()] INFO  com.example.push.SimpleHttpServer - HTTP Server started on port 8080
+2025-10-11 22:27:12.457 [com.example.push.SimpleHttpServer.main()] INFO  com.example.push.SimpleHttpServer - Open http://localhost:8080 in your browser
+2025-10-11 22:27:17.826 [nioEventLoopGroup-3-1] INFO  com.example.push.NettyPushServerHandler - Client Connection Established: [id: 0xe71c87ef, L:/[0:0:0:0:0:0:0:1]:8998 - R:/[0:0:0:0:0:0:0:1]:61943]
+2025-10-11 22:27:17.836 [nioEventLoopGroup-3-1] INFO  com.example.push.NettyPushServerHandler - Http Response is not ok: 
+2025-10-11 22:27:17.841 [nioEventLoopGroup-3-1] INFO  com.example.push.NettyPushServerHandler - Client Disconnected: [id: 0xe71c87ef, L:/[0:0:0:0:0:0:0:1]:8998 ! R:/[0:0:0:0:0:0:0:1]:61943]
+2025-10-11 22:27:30.611 [nioEventLoopGroup-3-2] INFO  com.example.push.NettyPushServerHandler - Client Connection Established: [id: 0xce6ba203, L:/[0:0:0:0:0:0:0:1]:8998 - R:/[0:0:0:0:0:0:0:1]:61976]
+2025-10-11 22:27:30.615 [nioEventLoopGroup-3-2] INFO  com.example.push.NettyPushServerHandler - Http Response is not ok: 
+2025-10-11 22:27:30.616 [nioEventLoopGroup-3-2] INFO  com.example.push.NettyPushServerHandler - Client Disconnected: [id: 0xce6ba203, L:/[0:0:0:0:0:0:0:1]:8998 ! R:/[0:0:0:0:0:0:0:1]:61976]

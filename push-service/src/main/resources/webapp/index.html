@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+    <head>
+        <meta http-equiv="content-type" content="text/html; charset=utf-8" />
+        <title>WebSocket消息推送客户端</title>
+        <style>
+            body {
+                font-family: Arial, sans-serif;
+                max-width: 800px;
+                margin: 0 auto;
+                padding: 20px;
+                background-color: #f5f5f5;
+            }
+            .container {
+                background-color: white;
+                padding: 20px;
+                border-radius: 8px;
+                box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            }
+            h1 {
+                color: #333;
+                text-align: center;
+            }
+            .status {
+                padding: 10px;
+                margin: 10px 0;
+                border-radius: 4px;
+                font-weight: bold;
+            }
+            .connected {
+                background-color: #d4edda;
+                color: #155724;
+                border: 1px solid #c3e6cb;
+            }
+            .disconnected {
+                background-color: #f8d7da;
+                color: #721c24;
+                border: 1px solid #f5c6cb;
+            }
+            .messages {
+                height: 300px;
+                overflow-y: auto;
+                border: 1px solid #ddd;
+                padding: 10px;
+                background-color: #f9f9f9;
+                margin: 10px 0;
+            }
+            .message {
+                margin: 5px 0;
+                padding: 5px;
+                border-radius: 3px;
+            }
+            .message.received {
+                background-color: #e3f2fd;
+                border-left: 3px solid #2196f3;
+            }
+            .message.sent {
+                background-color: #f3e5f5;
+                border-left: 3px solid #9c27b0;
+            }
+            .message.system {
+                background-color: #fff3e0;
+                border-left: 3px solid #ff9800;
+                font-style: italic;
+            }
+            .input-group {
+                display: flex;
+                margin: 10px 0;
+            }
+            .input-group input {
+                flex: 1;
+                padding: 8px;
+                border: 1px solid #ddd;
+                border-radius: 4px 0 0 4px;
+            }
+            .input-group button {
+                padding: 8px 16px;
+                background-color: #007bff;
+                color: white;
+                border: none;
+                border-radius: 0 4px 4px 0;
+                cursor: pointer;
+            }
+            .input-group button:hover {
+                background-color: #0056b3;
+            }
+            .input-group button:disabled {
+                background-color: #6c757d;
+                cursor: not-allowed;
+            }
+            .controls {
+                text-align: center;
+                margin: 20px 0;
+            }
+            .controls button {
+                margin: 0 5px;
+                padding: 8px 16px;
+                border: none;
+                border-radius: 4px;
+                cursor: pointer;
+            }
+            .connect-btn {
+                background-color: #28a745;
+                color: white;
+            }
+            .disconnect-btn {
+                background-color: #dc3545;
+                color: white;
+            }
+            .ping-btn {
+                background-color: #ffc107;
+                color: #212529;
+            }
+        </style>
+    </head>
+    <body>
+        <div class="container">
+            <h1>WebSocket消息推送客户端</h1>
+            
+            <div id="status" class="status disconnected">
+                未连接
+            </div>
+            
+            <div class="controls">
+                <button id="connectBtn" class="connect-btn" onclick="connectServer()">连接服务器</button>
+                <button id="disconnectBtn" class="disconnect-btn" onclick="disconnectServer()" disabled>断开连接</button>
+                <button id="pingBtn" class="ping-btn" onclick="sendPing()" disabled>发送Ping</button>
+            </div>
+            
+            <div id="messages" class="messages">
+                <div class="message system">等待连接...</div>
+            </div>
+            
+            <div class="input-group">
+                <input type="text" id="messageInput" placeholder="输入消息..." disabled>
+                <button id="sendBtn" onclick="sendMessage()" disabled>发送</button>
+            </div>
+        </div>
+
+        <script type="text/javascript">
+            var websocket;
+            var messagesDiv = document.getElementById('messages');
+            var statusDiv = document.getElementById('status');
+            var messageInput = document.getElementById('messageInput');
+            var connectBtn = document.getElementById('connectBtn');
+            var disconnectBtn = document.getElementById('disconnectBtn');
+            var sendBtn = document.getElementById('sendBtn');
+            var pingBtn = document.getElementById('pingBtn');
+
+            function addMessage(content, type) {
+                var messageDiv = document.createElement('div');
+                messageDiv.className = 'message ' + type;
+                var timestamp = new Date().toLocaleTimeString();
+                messageDiv.innerHTML = '<strong>[' + timestamp + ']</strong> ' + content;
+                messagesDiv.appendChild(messageDiv);
+                messagesDiv.scrollTop = messagesDiv.scrollHeight;
+            }
+
+            function updateStatus(connected) {
+                if (connected) {
+                    statusDiv.textContent = '已连接到推送服务器';
+                    statusDiv.className = 'status connected';
+                    connectBtn.disabled = true;
+                    disconnectBtn.disabled = false;
+                    sendBtn.disabled = false;
+                    pingBtn.disabled = false;
+                    messageInput.disabled = false;
+                } else {
+                    statusDiv.textContent = '未连接';
+                    statusDiv.className = 'status disconnected';
+                    connectBtn.disabled = false;
+                    disconnectBtn.disabled = true;
+                    sendBtn.disabled = true;
+                    pingBtn.disabled = true;
+                    messageInput.disabled = true;
+                }
+            }
+
+            function connectServer() {
+                if ("WebSocket" in window) {
+                    console.log("Your browser supports websocket!");
+                    addMessage("正在连接推送服务器...", "system");
+                    
+                    websocket = new WebSocket("ws://localhost:8998/push");
+                    
+                    websocket.onopen = function() {
+                        console.log("established connection with push server.");
+                        addMessage("已建立与推送服务器的连接", "system");
+                        updateStatus(true);
+                    }
+                    
+                    websocket.onmessage = function(ev) {
+                        var response = ev.data;
+                        console.log("receives push message from netty server: " + response);
+                        addMessage("收到推送消息: " + response, "received");
+                    }
+                    
+                    websocket.onclose = function() {
+                        console.log("websocket connection closed.");
+                        addMessage("连接已关闭", "system");
+                        updateStatus(false);
+                    }
+                    
+                    websocket.onerror = function(error) {
+                        console.error("websocket error:", error);
+                        addMessage("连接错误: " + error, "system");
+                        updateStatus(false);
+                    }
+                } else {
+                    addMessage("您的浏览器不支持WebSocket", "system");
+                }
+            }
+
+            function disconnectServer() {
+                if (websocket) {
+                    websocket.close();
+                }
+            }
+
+            function sendMessage() {
+                var message = messageInput.value.trim();
+                if (message && websocket && websocket.readyState === WebSocket.OPEN) {
+                    websocket.send(message);
+                    addMessage("发送消息: " + message, "sent");
+                    messageInput.value = '';
+                }
+            }
+
+            function sendPing() {
+                if (websocket && websocket.readyState === WebSocket.OPEN) {
+                    // 发送ping帧
+                    websocket.send("ping");
+                    addMessage("发送Ping", "sent");
+                }
+            }
+
+            // 回车发送消息
+            messageInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    sendMessage();
+                }
+            });
+
+            // 页面加载时自动连接
+            window.onload = function() {
+                updateStatus(false);
+            };
+        </script>
+    </body>
+</html>
