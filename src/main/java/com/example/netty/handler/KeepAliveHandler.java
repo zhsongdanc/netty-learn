@@ -45,6 +45,10 @@ public class KeepAliveHandler extends ChannelInboundHandlerAdapter {
         @Override
         public void run() {
             for(;;) {
+                if (!ctx.channel().isActive()) {
+                    logger.info("连接已关闭，保活线程退出");
+                    break;  // 退出循环
+                }
                 //每隔10分钟做一次链路保活检查
                 try {
                     sleep(KEEP_ALIVE_CHECK_INTERNAL);
