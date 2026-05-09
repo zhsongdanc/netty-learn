@@ -10,6 +10,7 @@
     <packaging>pom</packaging>
 
     <modules>
+        <module>nio-tcp</module>
         <module>private-protocol</module>
         <module>push-service</module>
     </modules>
